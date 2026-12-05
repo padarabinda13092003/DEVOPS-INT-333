@@ -1,0 +1,290 @@
+# UNIT 1 – PUPPET COMMANDS
+
+## 1. Basic Puppet Commands
+
+| Command | Description |
+|---|---|
+| `puppet --version` | Displays installed Puppet version. |
+| `puppet help` | Displays Puppet help information. |
+| `puppet help apply` | Shows help for the apply command. |
+| `puppet help agent` | Shows help for Puppet Agent. |
+| `puppet help resource` | Shows help for resource management. |
+| `puppet help module` | Shows help for modules. |
+| `facter` | Displays collected system facts. |
+| `facter hostname` | Displays system hostname. |
+| `facter os` | Displays operating system information. |
+| `facter networking` | Displays networking information. |
+
+## 2. Puppet Manifest Commands
+
+| Command | Description |
+|---|---|
+| `puppet apply site.pp` | Applies a Puppet manifest locally. |
+| `puppet apply --noop site.pp` | Tests changes without applying them. |
+| `puppet parser validate site.pp` | Checks manifest syntax. |
+| `puppet apply --verbose site.pp` | Displays detailed execution information. |
+| `puppet apply --debug site.pp` | Displays debugging information. |
+
+### Example Manifest
+
+Create a file named `site.pp`.
+
+```puppet
+file { '/tmp/hello.txt':
+  ensure  => file,
+  content => 'Hello from Puppet',
+}
+```
+
+Run:
+
+```bash
+puppet parser validate site.pp
+puppet apply --noop site.pp
+puppet apply site.pp
+```
+
+Description:
+- First command checks syntax.
+- Second command previews changes.
+- Third command applies the configuration.
+
+## 3. Puppet Resource Commands
+
+| Command | Description |
+|---|---|
+| `puppet resource user` | Displays user resources. |
+| `puppet resource group` | Displays group resources. |
+| `puppet resource package` | Displays package resources. |
+| `puppet resource service` | Displays service resources. |
+| `puppet resource file /tmp/test.txt` | Displays information about a file resource. |
+
+These commands help administrators inspect system resources managed by Puppet.
+
+## 4. Puppet Agent Commands
+
+| Command | Description |
+|---|---|
+| `puppet agent --test` | Runs an Agent configuration check. |
+| `puppet agent --verbose` | Runs the Agent with detailed output. |
+| `puppet agent --noop` | Tests configuration without applying changes. |
+| `puppet agent --configprint server` | Displays configured Puppet Server address. |
+| `puppet agent --configprint certname` | Displays Agent certificate name. |
+
+## 5. Puppet Server Commands
+
+On systems using Puppet Server:
+
+```bash
+sudo systemctl status puppetserver
+```
+
+Description: Checks Puppet Server status.
+
+```bash
+sudo systemctl start puppetserver
+```
+
+Description: Starts Puppet Server.
+
+```bash
+sudo systemctl stop puppetserver
+```
+
+Description: Stops Puppet Server.
+
+```bash
+sudo systemctl restart puppetserver
+```
+
+Description: Restarts Puppet Server.
+
+```bash
+sudo systemctl enable puppetserver
+```
+
+Description: Enables Puppet Server to start automatically during boot.
+
+## 6. Puppet Agent Service Commands
+
+```bash
+sudo systemctl status puppet
+```
+
+Checks Puppet Agent service status.
+
+```bash
+sudo systemctl start puppet
+```
+
+Starts the Puppet Agent service.
+
+```bash
+sudo systemctl stop puppet
+```
+
+Stops the Puppet Agent service.
+
+```bash
+sudo systemctl restart puppet
+```
+
+Restarts the Puppet Agent service.
+
+```bash
+sudo systemctl enable puppet
+```
+
+Enables automatic startup during boot.
+
+Note: These systemd service names apply to common Puppet installations. Service names and availability can vary by platform and package.
+
+## 7. Certificate Management Commands
+
+On modern Puppet Server installations, certificate management is generally performed using `puppetserver ca`.
+
+```bash
+sudo puppetserver ca list
+```
+
+Displays pending certificate requests.
+
+```bash
+sudo puppetserver ca sign --certname CLIENT-NAME
+```
+
+Signs a specific Agent certificate request.
+
+```bash
+sudo puppetserver ca list --all
+```
+
+Displays certificate requests and signed certificates.
+
+These commands require suitable administrative permissions.
+
+## 8. Puppet Module Commands
+
+```bash
+puppet module list
+```
+
+Displays installed Puppet modules.
+
+```bash
+puppet module search apache
+```
+
+Searches for Apache-related modules.
+
+```bash
+puppet module install puppetlabs-apache
+```
+
+Installs the Puppet Labs Apache module.
+
+```bash
+puppet module uninstall puppetlabs-apache
+```
+
+Uninstalls the specified module.
+
+## 9. File Management Practical
+
+Create a manifest called `file.pp`.
+
+```puppet
+file { '/tmp/demo.txt':
+  ensure  => file,
+  content => 'Puppet File Management Practical',
+  mode    => '0644',
+}
+```
+
+Execute:
+
+```bash
+puppet apply file.pp
+```
+
+Verify:
+
+```bash
+cat /tmp/demo.txt
+```
+
+Expected output:
+
+```text
+Puppet File Management Practical
+```
+
+## 10. Package Management Practical
+
+Create `package.pp`.
+
+```puppet
+package { 'nginx':
+  ensure => installed,
+}
+```
+
+Execute:
+
+```bash
+sudo puppet apply package.pp
+```
+
+Description: Ensures that the Nginx package is installed.
+
+## 11. Service Management Practical
+
+Create `service.pp`.
+
+```puppet
+service { 'nginx':
+  ensure => running,
+  enable => true,
+}
+```
+
+Execute:
+
+```bash
+sudo puppet apply service.pp
+```
+
+Description:
+- Ensures Nginx is running.
+- Enables automatic startup.
+
+## 12. Important Linux Commands Used with Puppet
+
+| Command | Description |
+|---|---|
+| `sudo apt update` | Updates Ubuntu package information. |
+| `sudo apt upgrade` | Upgrades installed packages. |
+| `sudo apt install nginx` | Installs Nginx. |
+| `systemctl status nginx` | Checks Nginx service status. |
+| `systemctl start nginx` | Starts Nginx. |
+| `systemctl stop nginx` | Stops Nginx. |
+| `systemctl restart nginx` | Restarts Nginx. |
+| `hostname` | Displays hostname. |
+| `ip addr` | Displays network interface information. |
+| `ls` | Lists files and directories. |
+| `cat filename` | Displays file contents. |
+| `nano filename` | Opens a file in Nano editor. |
+
+## Important Notes
+
+1. Puppet commands must be executed on a machine where Puppet is installed.
+2. Commands using `sudo` require appropriate permissions.
+3. Use `--noop` before applying unfamiliar configurations.
+4. Verify manifest syntax before execution.
+5. Puppet Server and Agent must have proper connectivity for centralized management.
+6. Certificate signing should only be performed for trusted Agents.
+7. Never upload private keys, passwords or sensitive certificates to GitHub.
+
+## Conclusion
+
+Puppet commands help administrators inspect system information, manage resources, execute manifests, configure services and maintain infrastructure automatically.
