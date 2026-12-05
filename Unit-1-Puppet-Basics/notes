@@ -1,0 +1,344 @@
+# UNIT 1 – PUPPET BASICS
+
+## 1. Configuration Management
+
+Configuration Management is the process of automatically managing servers, software, files, users and services. It ensures that systems remain in a desired and consistent state.
+
+In traditional system administration, administrators manually install software, configure services and manage files on individual machines. This process takes time and can introduce human errors.
+
+Configuration Management tools like Puppet automate these tasks and maintain consistency across multiple servers.
+
+### Advantages
+- Reduces manual work.
+- Prevents configuration errors.
+- Maintains consistency across servers.
+- Saves time through automation.
+- Simplifies infrastructure management.
+- Makes system configurations repeatable.
+
+### Example
+Suppose an organization has 100 Ubuntu servers. Instead of manually installing Nginx on every server, an administrator can use Puppet to automate the installation across all machines.
+
+## 2. Push and Pull Models
+
+Push and Pull are two approaches used to distribute configurations from a central management system to client machines.
+
+### Push Model
+
+In the Push model, a central server sends configurations directly to client machines.
+
+The administrator initiates the configuration update, and the server pushes the required changes to clients.
+
+Advantages:
+- Centralized control.
+- Immediate configuration deployment.
+- Useful for administrator-controlled updates.
+
+### Pull Model
+
+In the Pull model, client machines periodically contact the central server and retrieve their required configurations.
+
+Puppet mainly follows the Pull approach. Puppet Agents request configurations from the Puppet Server and apply them locally.
+
+Advantages:
+- Clients independently request updates.
+- Reduces the need for continuous central-server control.
+- Supports distributed infrastructure management.
+
+### Difference Between Push and Pull
+
+| Push Model | Pull Model |
+|---|---|
+| Server sends configurations. | Client requests configurations. |
+| Server initiates updates. | Client initiates requests. |
+| Centralized deployment control. | Client-driven configuration retrieval. |
+| Example: Ansible (commonly). | Example: Puppet. |
+
+## 3. Puppet
+
+Puppet is an open-source Configuration Management and automation tool.
+
+It allows administrators to define the desired state of servers using code. Puppet automatically manages packages, files, services, users and configurations across multiple machines.
+
+Puppet uses a declarative approach. This means administrators specify what the system should look like instead of writing every individual step required to achieve that state.
+
+### Features of Puppet
+- Configuration automation.
+- Infrastructure management.
+- Declarative configuration language.
+- Automatic configuration enforcement.
+- Resource management.
+- Reusable modules.
+- Centralized management.
+
+### Example
+
+An administrator wants Nginx to be installed and running on a Linux server.
+
+Puppet can define:
+- Nginx package must be installed.
+- Nginx service must be running.
+- Nginx should start automatically during boot.
+
+Puppet checks and maintains these desired conditions.
+
+## 4. Uses of Puppet
+
+Puppet is used to automate infrastructure and server administration tasks.
+
+### Major Uses
+
+1. Server Configuration: Automatically configures operating systems and servers.
+
+2. Software Installation: Installs and maintains software packages.
+
+3. File Management: Creates, modifies, copies and deletes files.
+
+4. Service Management: Starts, stops and manages system services.
+
+5. Infrastructure Deployment: Maintains consistent configurations across multiple machines.
+
+6. Configuration Enforcement: Restores the required configuration when changes occur.
+
+### Real-World Example
+
+A company operates multiple web servers. Puppet ensures that every server has the same Nginx version, configuration files and running services.
+
+## 5. Major Components of Puppet
+
+The major components of Puppet include:
+
+### 1. Puppet Server
+The central component that stores and processes configuration information.
+
+### 2. Puppet Agent
+Installed on managed machines. It communicates with Puppet Server and applies configurations.
+
+### 3. Manifest
+A file containing Puppet configuration code. Usually has a `.pp` extension.
+
+### 4. Modules
+Reusable collections of Puppet code that organize configuration management.
+
+### 5. Resources
+Individual configuration elements managed by Puppet, such as files, packages and services.
+
+### 6. Facter
+Collects system information such as hostname, operating system, IP address, CPU and memory.
+
+### 7. Certificate Authority
+Manages digital certificates used to authenticate Puppet Server and Agents.
+
+## 6. Puppet Architecture
+
+Puppet follows a client-server architecture.
+
+It consists primarily of:
+- Puppet Server.
+- Puppet Agent.
+- Manifests and Modules.
+- Certificate Authority.
+- Facter.
+
+### Working Process
+
+1. The Puppet Agent collects system information using Facter.
+2. The Agent contacts the Puppet Server.
+3. The Agent securely communicates with the Server.
+4. The Server processes the Agent's request.
+5. The Server sends the required configuration information.
+6. The Agent applies the configuration locally.
+7. The system reaches the desired configuration state.
+
+### Architecture Flow
+
+Puppet Server → Puppet Agent → Configuration Application → Desired System State
+
+## 7. Puppet Master/Server
+
+Puppet Master, commonly called Puppet Server, is the central component of Puppet infrastructure.
+
+It stores manifests and modules, processes requests from Agents and provides configuration information.
+
+### Responsibilities
+- Stores configuration manifests.
+- Manages Puppet modules.
+- Processes Agent requests.
+- Maintains centralized configuration.
+- Provides configuration information to Agents.
+- Supports certificate-based authentication.
+
+### Example
+
+An organization has 50 Linux servers. Puppet Server manages their configurations from a central location.
+
+## 8. Puppet Agent
+
+Puppet Agent is installed on client or managed machines.
+
+It communicates with Puppet Server, collects system information, retrieves configurations and applies the required changes.
+
+### Responsibilities
+- Collects system information.
+- Communicates with Puppet Server.
+- Requests configuration catalogs.
+- Applies configuration changes.
+- Maintains the desired system state.
+
+### Example
+
+If Nginx is required on a managed server, the Puppet Agent receives the configuration and ensures that Nginx is installed and running.
+
+## 9. Certificate Authority (CA)
+
+Certificate Authority manages digital certificates used for secure communication between Puppet Server and Agents.
+
+When an Agent connects for the first time, it requests a certificate from the Server.
+
+After approval and signing, the Agent becomes trusted and can communicate securely with the Puppet Server.
+
+### Working Process
+
+1. Agent requests a certificate.
+2. Certificate request reaches Puppet Server.
+3. Administrator approves the certificate.
+4. Certificate is signed.
+5. Secure communication is established.
+
+### Importance
+- Provides authentication.
+- Establishes trusted communication.
+- Protects communication between Server and Agent.
+- Prevents unauthorized machines from joining the infrastructure.
+
+## 10. Facter
+
+Facter is a system information collection tool used by Puppet.
+
+It collects information about the managed machine and provides facts that Puppet can use while generating configurations.
+
+### Information Collected
+- Hostname.
+- Operating system.
+- IP address.
+- CPU information.
+- Memory information.
+- Network details.
+
+### Example
+
+If Puppet manages both Ubuntu and CentOS machines, Facter can identify their operating systems and help apply operating-system-specific configurations.
+
+## 11. Puppet Manifest
+
+A Puppet Manifest is a file containing Puppet configuration code.
+
+Manifest files generally use the `.pp` extension.
+
+They define resources and their desired states.
+
+### Example Manifest
+
+```puppet
+package { 'nginx':
+  ensure => installed,
+}
+
+service { 'nginx':
+  ensure => running,
+  enable => true,
+}
+```
+
+### Explanation
+
+- `package`: Defines software package management.
+- `nginx`: Specifies the package name.
+- `ensure => installed`: Ensures Nginx is installed.
+- `service`: Defines service management.
+- `ensure => running`: Ensures Nginx is running.
+- `enable => true`: Enables automatic startup.
+
+### Advantages
+- Automates configurations.
+- Makes infrastructure repeatable.
+- Reduces manual errors.
+- Supports resource management.
+
+## 12. Puppet Files
+
+Puppet can manage files on client machines.
+
+It can create, copy, modify or delete files automatically.
+
+Administrators can define:
+- File location.
+- File permissions.
+- File ownership.
+- File content.
+- File source.
+
+### Example
+
+```puppet
+file { '/tmp/puppet-demo.txt':
+  ensure  => file,
+  content => 'Hello from Puppet',
+  mode    => '0644',
+}
+```
+
+This manifest creates a file named `puppet-demo.txt` with the specified content and permissions.
+
+### Uses
+- Creating configuration files.
+- Managing application files.
+- Distributing files across servers.
+- Maintaining consistent permissions.
+
+## 13. Puppet Templates
+
+Puppet Templates are used to create dynamic configuration files.
+
+They commonly use the ERB (Embedded Ruby) format.
+
+Templates can contain variables and system facts to generate different configuration files for different machines.
+
+### Example
+
+A template can generate configuration files using:
+- Hostname.
+- IP address.
+- Operating system.
+- Environment-specific values.
+
+### Advantages
+- Supports dynamic configurations.
+- Reduces duplicate configuration files.
+- Improves reusability.
+- Makes configuration management flexible.
+
+## 14. Puppet Installation
+
+Puppet installation involves setting up Puppet Server and Puppet Agent.
+
+Puppet Server is installed on the central management machine, while Puppet Agent is installed on managed machines.
+
+### General Installation Process
+
+1. Prepare the Linux machines.
+2. Install Puppet Server.
+3. Install Puppet Agent on client machines.
+4. Configure Server and Agent settings.
+5. Establish network connectivity.
+6. Request and approve certificates.
+7. Test communication.
+8. Apply Puppet configurations.
+
+### Verification
+
+After installation, administrators can verify the Puppet version and check whether the required services are running.
+
+### Conclusion
+
+Puppet simplifies configuration management by automating server administration, software installation, file management and service configuration. Its client-server architecture allows administrators to manage multiple machines consistently and efficiently.
