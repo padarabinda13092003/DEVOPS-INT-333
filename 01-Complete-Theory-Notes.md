@@ -1,100 +1,118 @@
-# Unit II – Advanced Puppet: Complete Theory Notes
+# Unit III – Nagios Monitoring: Complete Theory Notes
 
-## 1. Puppet Configuration
-Puppet configuration controls how the Puppet Server and Agent behave. Configuration is commonly stored in `puppet.conf`, with sections such as `[main]`, `[server]`, and `[agent]`. Settings can define the server address, certificate name, environment, run interval, and configuration directories. Use `puppet config print <setting>` to inspect effective settings. Exact defaults can differ by Puppet version and installation method.
+## 1. Continuous Monitoring Concepts
+Continuous monitoring is the ongoing collection and evaluation of information about systems, applications, networks, and services. It helps teams detect failures, performance degradation, capacity problems, and security-relevant events.
 
-## 2. Managing Packages in Puppet
-The `package` resource manages software packages through the host's package provider (for example, apt or yum). Common attributes include `ensure`, `name`, `provider`, and `source`. `ensure => installed` requests installation; `ensure => absent` requests removal; a version string can request a particular version if the provider supports it.
+### Importance and benefits
+- Detects outages and faults early.
+- Improves service availability.
+- Helps identify performance bottlenecks.
+- Supports capacity planning.
+- Provides operational visibility.
+- Helps teams respond before small issues become major incidents.
 
-Example:
-```puppet
-package { 'nginx':
-  ensure => installed,
-}
-```
-Package names and provider capabilities vary by operating system.
+Monitoring should define what matters, acceptable thresholds, alert ownership, and escalation procedures. Too many low-value alerts create alert fatigue.
 
-## 3. Puppet Modules
-A module is a reusable, structured collection of Puppet code, files, templates, and metadata. Modules usually contain directories such as `manifests/`, `files/`, `templates/`, and `lib/`. A module helps organize configuration and share it across environments. The main manifest is commonly `manifests/init.pp`. Modules can be installed from a module repository or developed locally.
+## 2. Introduction to Nagios
+Nagios is an infrastructure monitoring system used to monitor hosts, services, and network resources. Nagios Core is the open-source monitoring engine. It evaluates checks, records states, and can notify administrators when configured conditions occur.
 
-## 4. Monitoring Web Servers
-Puppet can ensure that web-server packages are installed, configuration files are present, and services are running and enabled. Puppet is a configuration-management tool, not a full metrics-monitoring system. Pair it with a monitoring tool when you need availability checks, performance metrics, alerting, or dashboards.
+### Features
+- Host and service monitoring.
+- Plugin-based checks.
+- Alerting and notification configuration.
+- Event handlers.
+- Web interface for status and history.
+- Extensible checks for applications and infrastructure.
 
-Example:
-```puppet
-package { 'nginx':
-  ensure => installed,
-}
-service { 'nginx':
-  ensure  => running,
-  enable  => true,
-  require => Package['nginx'],
-}
-```
+## 3. Nagios Architecture
+A typical Nagios Core installation includes:
+1. **Nagios Core:** Schedules checks, processes results, tracks states, and triggers notifications.
+2. **Plugins:** Executable check programs that test hosts or services and return status plus text output.
+3. **Configuration files:** Define hosts, services, commands, contacts, time periods, and dependencies.
+4. **Web interface:** Displays monitoring status and operational information.
+5. **Notification mechanism:** Sends alerts using configured commands and contacts.
+6. **Monitored hosts:** Systems or devices being checked, directly or through agents/add-ons such as NRPE.
 
-## 5. Load-Balancing Clusters
-A load-balancing cluster distributes incoming requests across multiple backend servers. Puppet can configure the load balancer and backend web servers consistently by managing packages, configuration files, and services. A typical design has a load balancer in front of two or more web servers. Health checks and traffic distribution are generally provided by the load-balancing software, not Puppet itself.
+Nagios Core itself does not automatically know how to check every service. Plugins perform the checks.
 
-## 6. Scaling a Puppet Environment
-A Puppet environment can scale by organizing nodes into roles, using reusable modules, separating environments (such as development, test, and production), and managing code through version control. Larger deployments may use compile-server capacity, appropriate Agent run intervals, reliable DNS and time synchronization, and controlled deployment practices. Avoid duplicating nearly identical manifests across many nodes.
+## 4. Nagios Plugins
+Plugins are programs invoked by Nagios to perform checks. They return a status code and a short output message. Common plugin exit codes are:
+- `0`: OK
+- `1`: WARNING
+- `2`: CRITICAL
+- `3`: UNKNOWN
 
-## 7. Connecting Puppet Agent with Puppet Master/Server
-The Agent needs network access to the Puppet Server, a correct server name, working DNS or host resolution, and trusted certificates. A typical first-connection process is:
-1. Configure the Agent's server setting.
-2. Run an Agent test to submit a certificate request.
-3. On the Server, inspect pending certificate requests.
-4. Sign the expected Agent certificate.
-5. Run the Agent again and verify catalog application.
+Examples include checks for HTTP, disk usage, CPU load, ping, and SSH. The plugin output and exit code are used by Nagios to determine service state.
 
-Use only trusted client certificate requests. Modern Puppet Server installations commonly use `puppetserver ca`; older installations may use different certificate-management commands.
+## 5. Soft and Hard States
+A **soft state** occurs when a check changes state but has not yet met the configured retry criteria. Nagios may retry the check before treating the condition as confirmed.
 
-## 8. Making Configuration Dynamic
-Dynamic configuration uses variables, facts, and templates to produce values appropriate to each node. Facts describe the node, such as its operating system or hostname. Templates (often ERB) can insert variables into configuration files. This avoids maintaining a separate static file for every server.
+A **hard state** is a confirmed state after the configured check attempts or an applicable state transition rule. Notifications and event handlers are commonly associated with hard-state changes, depending on configuration.
 
-## 9. Extending Puppet
-Puppet can be extended through modules, custom facts, providers, resource types, and functions. Extensions should be version-controlled, documented, tested, and compatible with the Puppet version in use. Prefer an existing maintained module when it meets the requirement rather than writing a custom extension unnecessarily.
+This retry model helps reduce alerts caused by transient failures.
 
-## 10. Puppet Classes and Functions
-A class groups related resources into a reusable unit of configuration. A class can be declared in a node's catalog and can accept parameters. Functions calculate or transform values during catalog compilation; they do not directly manage system resources. Puppet includes built-in functions, and custom functions can be developed when required.
+## 6. Installation of Nagios
+Nagios can be installed using distribution packages or by compiling from source. The exact package availability and steps vary by Linux distribution and Nagios version.
 
-Example class:
-```puppet
-class webserver {
-  package { 'nginx':
-    ensure => installed,
-  }
-  service { 'nginx':
-    ensure  => running,
-    enable  => true,
-    require => Package['nginx'],
-  }
-}
-```
-Declare it with `include webserver`.
+### Package-manager approach
+- Debian/Ubuntu systems use APT packages such as `apt-get` and `.deb` packages managed by `dpkg`.
+- Red Hat-family systems use DNF/YUM and RPM packages.
+- Package names and repository versions may differ.
 
-## 11. Custom Functions
-A custom function adds reusable logic to Puppet's language. Modern Puppet functions are generally written in Ruby and placed in a module's `lib/puppet/functions/` directory. Function APIs and implementation conventions are version-sensitive. Keep custom functions small, deterministic, tested, and free of side effects.
+### Source-compilation approach
+A source installation generally involves:
+1. Installing build tools and prerequisites.
+2. Downloading the official Nagios Core source.
+3. Extracting the archive.
+4. Configuring the build.
+5. Compiling and installing.
+6. Installing plugins.
+7. Configuring the web server and CGI access.
+8. Validating configuration and starting services.
 
-## 12. Using Puppet via Command Line
-Puppet provides commands for applying manifests, validating syntax, inspecting resources, running Agents, and managing modules. Common examples:
-- `puppet --version`: show installed version.
-- `puppet help`: show command help.
-- `puppet parser validate site.pp`: validate manifest syntax.
-- `puppet apply site.pp`: apply a manifest locally.
-- `puppet agent --test`: request and apply a catalog from the Server.
+Follow the official installation instructions for the selected Nagios release rather than mixing commands from different releases.
 
-## 13. Managing Resources with `puppet apply`
-`puppet apply` compiles and applies a manifest locally. It is useful for standalone systems, labs, and testing a resource before central deployment. Use `--noop` to preview changes without enforcing them, and validate syntax before applying. Run with appropriate privileges when the resources require administrative access.
+## 7. Installing Prerequisites
+Typical prerequisites for a source-based Linux installation may include a compiler, make, development libraries, a web server, CGI support, PHP components where required by the selected interface, and user/group setup. The precise list depends on the Nagios release and operating system.
 
-## 14. Puppet Manifests
-A manifest is a `.pp` file containing Puppet code. It declares resources and their desired state. Resources have a type, title, and attributes. Relationships such as `require`, `before`, `notify`, and `subscribe` control ordering and refresh behavior. Manifests should be readable, modular, validated, and stored in version control.
+## 8. Setting Up the Web Server
+The Nagios web interface commonly runs through a web server such as Apache. The web server configuration provides access to status pages and CGI programs. Authentication should be enabled and access restricted to authorized administrators. Do not expose an administrative monitoring interface publicly without appropriate network and access controls.
 
-### Quick revision
-- Configuration: controls Puppet Server/Agent behavior.
-- Package resource: manages software.
-- Module: reusable Puppet code structure.
-- Class: groups related resources.
-- Function: computes or transforms values.
-- Template: generates dynamic file content.
-- `puppet apply`: applies a manifest locally.
-- Agent/Server: communicate using authenticated certificates.
+## 9. Command-Line Interfaces
+Nagios administration uses Linux commands, service-management commands, configuration validation tools, and plugin executables. Administrators can inspect service status, validate configuration, run plugins manually, and review logs. The exact validation binary path depends on the installation.
+
+## 10. Nagios Configuration
+Nagios configuration defines:
+- Hosts and their addresses.
+- Services associated with hosts.
+- Check commands and plugin arguments.
+- Check intervals and retry settings.
+- Contacts and notification periods.
+- Host/service dependencies and groups.
+
+Configuration should be validated before restarting or reloading Nagios.
+
+## 11. Monitoring Web Servers
+A web-server service check commonly tests whether an HTTP endpoint responds as expected. A plugin such as `check_http` can check a host, port, URL path, or expected response. A host may be reachable while its web service is unavailable, so host and service checks provide different information.
+
+## 12. Built-in Web Interface
+The Nagios web interface provides operational views for:
+- **Hosts:** Displays monitored machine status.
+- **Services:** Displays individual service-check status.
+- **Downtimes:** Schedules planned maintenance periods to suppress expected alerts.
+- **Comments:** Adds context to a host or service.
+- **Information:** Shows status details, check output, and related monitoring information.
+
+Use the interface to investigate alerts, not merely to acknowledge them. Record the reason for maintenance and remove obsolete downtime entries.
+
+## 13. Deploying a Simple Web Application on a Server
+A simple web application can be deployed by installing a web server, placing application files in its document root, configuring the service, and verifying access through a browser or HTTP check. Nagios can then monitor the endpoint. Keep deployment and monitoring as separate responsibilities: the web server hosts the application, while Nagios checks its availability.
+
+### Revision summary
+- Continuous monitoring provides ongoing operational visibility.
+- Nagios Core schedules and evaluates checks.
+- Plugins perform the actual tests.
+- Plugin codes: OK `0`, WARNING `1`, CRITICAL `2`, UNKNOWN `3`.
+- Soft states are retry/intermediate states; hard states are confirmed.
+- Hosts represent machines/devices; services represent checks on them.
+- Downtime is used for planned maintenance.

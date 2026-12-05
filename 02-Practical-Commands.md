@@ -1,146 +1,121 @@
-# Unit II – Advanced Puppet: Commands and Practical Guide
+# Unit III – Nagios Monitoring: Commands and Practical Guide
 
-> Commands below are examples for Linux systems. Package names, service names, paths, and Puppet subcommands can vary by distribution and Puppet release. Check your lab environment before running commands.
+> These are common Linux examples, not a universal installation script. Nagios package names, paths, service names, and web configuration vary by distribution and release. Prefer the official instructions for your exact Nagios version.
 
-## 1. Inspect Puppet installation and configuration
-
-| Command | Short description |
-|---|---|
-| `puppet --version` | Prints the Puppet version. |
-| `puppet help` | Lists Puppet command help. |
-| `puppet config print server` | Shows the configured Puppet Server name. |
-| `puppet config print certname` | Shows the Agent certificate name. |
-| `puppet config print confdir` | Shows the configuration directory. |
-| `puppet config print environment` | Shows the configured environment. |
-| `sudo systemctl status puppetserver` | Checks Puppet Server service status, if installed as a systemd service. |
-| `sudo systemctl status puppet` | Checks Puppet Agent service status, if present. |
-
-## 2. Package management manifest
-
-Create `package.pp`:
-```puppet
-package { 'nginx':
-  ensure => installed,
-}
-```
-Run:
-```bash
-sudo puppet parser validate package.pp
-sudo puppet apply --noop package.pp
-sudo puppet apply package.pp
-```
-- `parser validate` checks syntax.
-- `--noop` previews intended changes.
-- `puppet apply` enforces the desired package state.
-
-To request removal:
-```puppet
-package { 'nginx':
-  ensure => absent,
-}
-```
-
-## 3. Service management manifest
-
-Create `service.pp`:
-```puppet
-service { 'nginx':
-  ensure => running,
-  enable => true,
-}
-```
-Run:
-```bash
-sudo puppet apply --noop service.pp
-sudo puppet apply service.pp
-systemctl status nginx
-```
-The manifest asks Puppet to keep the service running and enabled at boot.
-
-## 4. Module commands
+## 1. System preparation
 
 | Command | Short description |
 |---|---|
-| `puppet module list` | Lists installed modules. |
-| `puppet module search apache` | Searches for modules matching a term, if supported by the installed CLI. |
-| `puppet module install puppetlabs-apache` | Installs the Apache module from the configured module source. |
-| `puppet module uninstall puppetlabs-apache` | Removes the named module. |
+| `cat /etc/os-release` | Identifies the Linux distribution. |
+| `sudo apt-get update` | Refreshes package metadata on Debian/Ubuntu. |
+| `sudo apt-get install <package>` | Installs a package using APT. |
+| `sudo dpkg -i package.deb` | Installs a local Debian package; dependencies may need repair. |
+| `sudo yum install <package>` | Installs a package on older RHEL-family systems. |
+| `sudo dnf install <package>` | Installs a package on newer RHEL-family systems. |
+| `sudo rpm -ivh package.rpm` | Installs a local RPM package. |
+| `sudo systemctl status apache2` | Checks Apache on Debian/Ubuntu. |
+| `sudo systemctl status httpd` | Checks Apache on many RHEL-family systems. |
 
-Check module documentation and compatibility before installing modules in a production environment.
+## 2. Nagios service commands
 
-## 5. Agent and certificate workflow
+Depending on the installation, the service may be named `nagios` or `nagios4`.
 
-On the Agent, configure the Server in `puppet.conf` (the exact file path depends on installation), then run:
 ```bash
-sudo puppet agent --test
+sudo systemctl status nagios
+sudo systemctl start nagios
+sudo systemctl stop nagios
+sudo systemctl restart nagios
+sudo systemctl enable nagios
 ```
-On the Puppet Server, inspect and sign the expected request:
+These commands inspect, start, stop, restart, and enable the Nagios service. Use the service name actually installed on your machine.
+
+## 3. Web server commands
+
+Debian/Ubuntu examples:
 ```bash
-sudo puppetserver ca list
-sudo puppetserver ca sign --certname agent1.example.test
+sudo systemctl status apache2
+sudo systemctl restart apache2
 ```
-Then retry on the Agent:
+RHEL-family examples:
 ```bash
-sudo puppet agent --test
+sudo systemctl status httpd
+sudo systemctl restart httpd
 ```
-Only sign a certificate after verifying the requesting machine's identity. Some older Puppet versions use different CA commands.
 
-## 6. Classes and manifests
+## 4. Configuration validation
 
-Create `webserver/manifests/init.pp`:
-```puppet
-class webserver {
-  package { 'nginx':
-    ensure => installed,
-  }
-
-  service { 'nginx':
-    ensure  => running,
-    enable  => true,
-    require => Package['nginx'],
-  }
-}
-```
-For a simple local test, create `class-test.pp`:
-```puppet
-include webserver
-```
-Run from a module-aware environment where the module is on Puppet's module path:
+A source installation commonly provides a validation command similar to:
 ```bash
-sudo puppet apply --modulepath=. class-test.pp
+sudo /usr/local/nagios/bin/nagios -v /usr/local/nagios/etc/nagios.cfg
 ```
+Description: checks Nagios configuration syntax and object definitions. If installed from packages, the binary and configuration paths may differ.
 
-## 7. Templates and dynamic configuration
+## 5. Plugin checks
 
-A template file may use ERB syntax, for example `templates/index.html.erb`:
-```erb
-<h1>Server: <%= @hostname %></h1>
+If the Nagios plugins are installed, paths commonly resemble `/usr/local/nagios/libexec/` or a distribution-specific plugin directory.
+
+```bash
+/usr/local/nagios/libexec/check_http -H example.com
 ```
-A Puppet file resource can render it:
-```puppet
-file { '/var/www/html/index.html':
-  ensure  => file,
-  content => epp('myweb/index.html.epp'),
-}
-```
-This example uses EPP rather than ERB. For ERB templates, use the appropriate `template()` function and a `.erb` file. Template function availability depends on the Puppet language version and module context. Do not mix ERB and EPP syntax.
+Description: performs an HTTP check against the specified host.
 
-## 8. Useful validation and troubleshooting
+```bash
+/usr/local/nagios/libexec/check_ping -H 127.0.0.1 -w 100,20% -c 500,60%
+```
+Description: checks ping response time and packet loss using warning and critical thresholds. Plugin options can differ by version; run the plugin with `--help`.
+
+## 6. Inspect logs and processes
 
 | Command | Short description |
 |---|---|
-| `puppet parser validate site.pp` | Checks manifest syntax. |
-| `sudo puppet apply --noop site.pp` | Previews local changes. |
-| `sudo puppet apply --verbose site.pp` | Shows detailed apply output. |
-| `sudo puppet agent --test --noop` | Tests Agent catalog without enforcing changes. |
-| `sudo journalctl -u puppetserver` | Reads Puppet Server systemd logs. |
-| `sudo journalctl -u puppet` | Reads Agent service logs if the unit exists. |
+| `sudo journalctl -u nagios` | Reads systemd logs for the Nagios unit. |
+| `sudo journalctl -u apache2` | Reads Apache logs on Debian/Ubuntu. |
+| `sudo journalctl -u httpd` | Reads Apache logs on RHEL-family systems. |
+| `ps aux | grep nagios` | Searches process list for Nagios. |
+| `sudo ss -tulpn` | Displays listening network sockets. |
+| `curl -I http://localhost` | Checks HTTP response headers from the local server. |
 
-## 9. Practical evidence checklist
-1. Show Puppet version.
-2. Show effective Server and certificate-name settings.
-3. Validate a package manifest.
-4. Preview with `--noop`.
-5. Apply a package or file resource.
-6. Verify the resulting package, file, or service.
-7. If your lab includes a Server/Agent setup, show the certificate request, signing, and successful Agent run.
+## 7. Simple web application check
+
+Create a simple page in the web server document root, for example:
+```bash
+echo '<h1>Nagios Web Monitoring Lab</h1>' | sudo tee /var/www/html/index.html
+```
+Verify locally:
+```bash
+curl -I http://localhost
+curl http://localhost
+```
+Then run the HTTP plugin check if installed:
+```bash
+/usr/local/nagios/libexec/check_http -H 127.0.0.1
+```
+
+## 8. Package inventory and help
+
+```bash
+dpkg -l | grep nagios
+```
+Lists installed Nagios-related Debian packages.
+
+```bash
+rpm -qa | grep nagios
+```
+Lists installed Nagios-related RPM packages.
+
+```bash
+/usr/local/nagios/libexec/check_http --help
+```
+Displays options for the HTTP plugin.
+
+## 9. Practical checklist
+1. Identify OS and version.
+2. Install Nagios using the method specified by your lab.
+3. Install required plugins.
+4. Set up and secure the web server interface.
+5. Validate Nagios configuration.
+6. Start services and verify status.
+7. Run an HTTP plugin check manually.
+8. Add or verify a host and service in configuration.
+9. Open the web interface and inspect Hosts and Services.
+10. Demonstrate a planned downtime or comment if required by the lab.
